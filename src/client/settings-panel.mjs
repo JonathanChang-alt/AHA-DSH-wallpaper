@@ -5,7 +5,7 @@ let panelSequence = 0;
  * Defaults and persistence belong to the supplied store.
  * Call panel.dispose() before discarding the element.
  */
-export function createSettingsPanel({ store, wallpapers, portraits = [], welcomeMotionAvailable = false, onRetryWallpaper, onClose } = {}) {
+export function createSettingsPanel({ store, wallpapers, portraits = [], welcomeMotionAvailable = false, voice, onRetryWallpaper, onClose } = {}) {
   if (!store || ['get', 'update', 'subscribe', 'reset'].some(
     (method) => typeof store[method] !== 'function',
   )) {
@@ -244,6 +244,37 @@ export function createSettingsPanel({ store, wallpapers, portraits = [], welcome
   addToggle('windEnabled', '风车');
   addToggle('windPaused', '暂停风车');
   addToggle('completionStampEnabled', '完成印章');
+
+  if (voice) {
+    const voiceGroup = group('语音', 'aha-settings-voice');
+    if (voice.hasCue('closing')) addToggle('completionVoiceEnabled', '任务成功时播放谢幕', voiceGroup);
+    const controls = element('div', 'aha-voice-controls');
+    const preview = button('aha-voice-button', '试听正常对白');
+    listen(preview, 'click', () => {
+      void voice.read('voice-preview', '今晚的演出就要开始了，记得给我们留个位置。');
+    });
+    controls.append(preview);
+    for (const [cue, label] of [['opening', '试听开场'], ['closing', '试听谢幕']]) {
+      if (!voice.hasCue(cue)) continue;
+      const play = button('aha-voice-button', label);
+      listen(play, 'click', () => void voice.cue(cue));
+      controls.append(play);
+    }
+    const stop = button('aha-voice-button', '停止播放');
+    listen(stop, 'click', voice.stop);
+    controls.append(stop);
+    const status = element('p', 'aha-settings-note');
+    status.setAttribute('role', 'status');
+    const syncVoice = () => {
+      const state = voice.getSnapshot();
+      stop.disabled = state.phase !== 'loading' && state.phase !== 'playing';
+      status.textContent = state.message || '在回复下方点「听阿哈念」，可朗读整条回复或选中的正文。';
+    };
+    removers.push(voice.subscribe(syncVoice));
+    syncVoice();
+    voiceGroup.append(controls, status);
+    body.insertBefore(voiceGroup, readingGroup);
+  }
 
   const future = element('section', 'aha-settings-future');
   future.setAttribute('aria-labelledby', `${prefix}-future-title`);

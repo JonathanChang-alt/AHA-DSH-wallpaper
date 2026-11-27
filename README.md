@@ -2,7 +2,7 @@
 
 适用于 DeepSeek Harness（DSH）的非官方阿哈红金剧场主题。用深红帷幕、鎏金边框和角色动效装饰工作区，聊天、文件、工具和任务继续用 DSH 原有的操作方式。默认静音，壁纸、欢迎贴纸、头像和风车的动效可以分别控制。
 
-**当前版本 `v0.1.0-preview.19`** · [下载 .tgz 安装包](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/download/v0.1.0-preview.19/dsh-aha-theme-0.1.0-preview.19.tgz) · [版本说明与校验文件](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.19)
+**当前版本 `v0.1.0-preview.21`** · [下载 .tgz 安装包](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/download/v0.1.0-preview.21/dsh-aha-theme-0.1.0-preview.21.tgz) · [版本说明与校验文件](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.21)
 
 ![鎏金剧场新会话，显示红金舞台、动态欢迎贴纸、右上剧场肖像和右下风车小阿哈](docs/screenshots/theater-welcome.jpg)
 
@@ -10,19 +10,19 @@
 
 ## 下载与安装
 
-准备已安装的 **DeepSeek Harness `0.2.1-rc.2`**。本预览在该版本随附的官方 Web Host 中验证。预构建包已包含主题需要的图片和视频，可以直接安装。
+准备已安装的 **DeepSeek Harness**。主题支持 `0.2.1-rc.2` 和 `0.2.2-rc.3`。预构建包已包含主题所需的图片、视频和提示音，可以直接安装。
 
 > **安装前请将 DSH 外观设为「浅色」。** 路径为「设置 → 通用设置 → 外观 → 浅色」。DSH 处于「深色」或「跟随系统」且系统为深色时，聊天气泡、输入区左下按钮和部分设置控件可能显示黑底，导致文字对比度不足。
 
-1. 在 [发布页](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.19) 的 **Assets** 中下载 `dsh-aha-theme-0.1.0-preview.19.tgz`，保留原文件。
+1. 在 [发布页](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.21) 的 **Assets** 中下载 `dsh-aha-theme-0.1.0-preview.21.tgz`，保留原文件。
 2. 打开 DSH，点击左侧 **「插件」**，再点右上 **「添加插件」** 旁的下拉箭头，选择 **「安装第三方插件」**。
-3. 在 **「包名或地址」** 输入框中粘贴 `.tgz` 的完整本机路径，例如 `C:\Downloads\dsh-aha-theme-0.1.0-preview.19.tgz`。直接使用路径，保持默认安装源，然后点 **「安装」**。
+3. 在 **「包名或地址」** 输入框中粘贴 `.tgz` 的完整本机路径，例如 `C:\Downloads\dsh-aha-theme-0.1.0-preview.21.tgz`。直接使用路径，保持默认安装源，然后点 **「安装」**。
 4. 安装完成后点 **「立即启用」**。如果已经关闭安装窗口，可在 **「插件 → 已安装插件」** 中找到 `dsh-aha-theme` 并打开它的开关。
 5. 返回会话页，看到红色侧栏和底部 **「阿哈主题」** 即可开始使用。点击该入口打开设置，也可以点击右上角头像。
 
 ![DSH 添加插件窗口，红金主题安装包的完整路径应填在包名或地址输入框中](docs/screenshots/install-dialog.jpg)
 
-如果使用远程 Web Host，第 3 步填写运行 Host 的机器上实际存在的文件路径。想核对下载是否完整，可在 PowerShell 使用 `Get-FileHash -Algorithm SHA256`，把结果与 [发布页的 `SHA256SUMS.txt`](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/download/v0.1.0-preview.19/SHA256SUMS.txt) 对照。
+如果使用远程 Web Host，第 3 步填写运行 Host 的机器上实际存在的文件路径。想核对下载是否完整，可在 PowerShell 使用 `Get-FileHash -Algorithm SHA256`，把结果与 [发布页的 `SHA256SUMS.txt`](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/download/v0.1.0-preview.21/SHA256SUMS.txt) 对照。
 
 ### 停用、升级与回滚
 
@@ -66,10 +66,20 @@
 
 主题偏好保存在当前浏览器环境中，刷新后会保留。点击设置底部「恢复默认」可重置主题偏好。页面进入后台或系统启用「减少动态效果」时，主题媒体会暂停。窗口变窄或打开文件预览后，头像、风车等装饰会按空间收起，优先留出阅读和输入区域。
 
+### 正常对白与离线朗读
+
+在 Apple Silicon Mac 的 DSH 桌面版，可以用阿哈「正常对白 B 版」朗读回复。开场与谢幕由同一声音预先合成，跟随主题包安装。
+
+1. 从 [发布页](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.21) 下载 `aha-voice-macos-arm64.tar.gz` 和 `install-voice-macos.command`，放在同一个目录。
+2. 在终端进入下载目录，运行 `bash install-voice-macos.command`。安装程序将模型放到当前用户的 `Library/Application Support/Aha DSH Voice`。
+3. 重新打开 DSH，在 **「阿哈主题 → 语音」** 点击「试听正常对白」。会话回复下方的「听阿哈念」可读整条回复或当前选中的正文。生成或播放时可点「停止朗读」。
+
+推理在本机运行，安装语音包后即可离线朗读已有回复。较长的回复会按停顿分段，首段播放时继续生成下一段。主题设置也可以开启任务成功后的谢幕提示音。
+
 ## 常见问题
 
 - **聊天气泡、加号按钮或设置选项变成黑色？** 在 DSH 的「设置 → 通用设置 → 外观」手动选择「浅色」。当前阿哈主题使用浅色配色。
-- **装好了，界面还是原样？** 确认 `dsh-aha-theme` 已启用，随后返回会话页。当前包通过官方 Web Host 验证，桌面 Electron 原生窗口的最终装载仍待实测。
+- **装好了，界面还是原样？** 确认 `dsh-aha-theme` 已启用，随后返回会话页。通过源码链接更新时，重新打开 DSH 可以载入刚构建的版本。
 - **壁纸或头像没有动？** 确认选中卡片有「动态」标记，再检查动效开关、手动暂停状态和系统的「减少动态效果」。动态资源加载失败时会回退为静态图。
 - **小阿哈没有转动或暂时消失？** 风车只在当前会话回复或执行任务期间转动。检查「风车」「暂停风车」开关，或尝试增大窗口、收起右侧文件面板。
 - **想清空当前外观偏好？** 点击「阿哈主题」底部的「恢复默认」。想暂时恢复 DSH 基础外观，在插件列表关闭主题即可。
@@ -78,12 +88,12 @@
 
 | 项目 | 已验证范围 |
 | --- | --- |
-| DSH | `0.2.1-rc.2` |
+| DSH | `0.2.1-rc.2`、`0.2.2-rc.3` |
 | Windows | 安装随附的官方 Web Host，使用独立 profile 实际安装、启用和切换。 |
-| Windows 原生 Electron 窗口、macOS | 最终装载和界面实机验证待完成。 |
+| macOS Apple Silicon | DSH 0.2.2-rc.3 桌面版与正常对白离线语音。 |
 | 布局尺寸 | 2560 × 1600、1706 × 1066、1280 × 800、1024 × 768 逻辑视口。 |
 
-40 项 Node 测试已通过，安装包已验证默认静态头像、三款动态头像切换、镜像壁纸、风车和停用后的媒体释放。验证细节见 [VALIDATION.md](VALIDATION.md)。当前提供红白浅色外观，音乐和紫白模式在后续计划中。
+42 项 Node 测试已通过，安装包已验证默认静态头像、三款动态头像切换、镜像壁纸、风车和停用后的媒体释放。验证细节见 [VALIDATION.md](VALIDATION.md)。当前提供红白浅色外观，音乐和紫白模式在后续计划中。
 
 ## 从源码构建与独立试用
 

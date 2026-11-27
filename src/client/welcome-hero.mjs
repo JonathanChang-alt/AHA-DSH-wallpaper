@@ -9,7 +9,7 @@ const COPY = {
 };
 const h = React.createElement;
 
-export function createWelcomeHero(controller, { store, activity, events }) {
+export function createWelcomeHero(controller, { store, activity, events, voice }) {
   function WelcomeMedia({ variant, sessionId, alt }) {
     const ref = React.useRef(null), surface = React.useRef(null);
     React.useEffect(() => {
@@ -39,7 +39,11 @@ export function createWelcomeHero(controller, { store, activity, events }) {
     h('div', { className: 'aha-welcome-copy' },
       h('span', { className: 'aha-welcome-kicker' }, copy.kicker),
       h('h2', null, copy.headline),
-      h('p', null, copy.caption)));
+      h('p', null, copy.caption),
+      voice?.hasCue('opening') && h('button', {
+        type: 'button', className: 'aha-voice-button aha-voice-opening',
+        onClick: () => void voice.cue('opening'),
+      }, '听开场')));
   };
 }
 

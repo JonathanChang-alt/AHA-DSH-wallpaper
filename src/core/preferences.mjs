@@ -18,6 +18,7 @@ const PREFERENCE_KEYS = Object.freeze([
   'windEnabled',
   'windPaused',
   'completionStampEnabled',
+  'completionVoiceEnabled',
 ]);
 
 export const DEFAULT_PREFERENCES = Object.freeze({
@@ -38,6 +39,7 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   windEnabled: true,
   windPaused: false,
   completionStampEnabled: true,
+  completionVoiceEnabled: false,
 });
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -94,6 +96,7 @@ export function normalizePreferences(value, builtinIds = BUILTIN_IDS) {
     windEnabled: booleanOr(own(value, 'windEnabled'), true),
     windPaused: booleanOr(own(value, 'windPaused'), false),
     completionStampEnabled: booleanOr(own(value, 'completionStampEnabled'), true),
+    completionVoiceEnabled: booleanOr(own(value, 'completionVoiceEnabled'), false),
   };
 }
 

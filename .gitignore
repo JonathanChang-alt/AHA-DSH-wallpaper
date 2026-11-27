@@ -3,6 +3,7 @@ lib/
 src/client/assets.generated.mjs
 .trial-home/
 .trial-state/
+.local-voice/
 *.tgz
 .env
 .env.*

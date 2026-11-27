@@ -4,6 +4,9 @@ import uiRefinements from './ui-refinements.css';
 import reading from './reading.css';
 import ambientCss from './ambient.css';
 import portraitCss from './portrait.css';
+import voiceCss from './voice.css';
+import { createReadButton, getSessionReply } from './voice.mjs';
+import { createVoiceController } from './voice-controller.mjs';
 import { createPreferencesStore } from '../core/preferences.mjs';
 import { createActivityController } from '../core/activity.mjs';
 import { observeHostActivity } from './host-adapter.mjs';
@@ -52,15 +55,21 @@ export function apply(ctx) {
       disposers.push(() => store.dispose());
       const events = createEvents();
       disposers.push(() => events.dispose());
+      const voice = createVoiceController();
+      const ReadButton = createReadButton(voice);
+      disposers.push(() => voice.dispose());
       const activity = createActivityController({
         onChange: (state) => events.emit('activity', state),
         onComplete: (id) => events.emit('complete', id),
+        onSuccess: () => {
+          if (store.get().completionVoiceEnabled) void voice.cue('closing', { automatic: true });
+        },
       });
       disposers.push(() => activity.dispose());
       const previous = document.body.getAttribute('data-aha-dsh');
       const style = document.createElement('style');
       style.dataset.ahaOwned = 'theme';
-      style.textContent = `${css}\n${uiRefinements}\n${reading}\n${ambientCss}\n${portraitCss}`;
+      style.textContent = `${css}\n${uiRefinements}\n${reading}\n${ambientCss}\n${portraitCss}\n${voiceCss}`;
       document.head.append(style);
       document.body.setAttribute('data-aha-dsh', 'light-v1');
       disposers.push(() => {
@@ -88,7 +97,10 @@ export function apply(ctx) {
       });
       disposers.push(ctx.theme.overrideTokens('aha-dsh-wallpaper.light-v1', THEME_TOKENS));
       const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const updateVisibility = () => activity.setVisibility(!document.hidden);
+      const updateVisibility = () => {
+        activity.setVisibility(!document.hidden);
+        if (document.hidden) voice.stop();
+      };
       const updateMotion = () => activity.setReducedMotion(media.matches);
       document.addEventListener('visibilitychange', updateVisibility);
       media.addEventListener('change', updateMotion);
@@ -104,11 +116,12 @@ export function apply(ctx) {
       const welcome = createWelcomeController();
       disposers.push(() => welcome.dispose());
       disposers.push(observeWelcomeSession(ctx, welcome));
-      const WelcomeHero = createWelcomeHero(welcome, { store, activity, events });
+      disposers.push(welcome.subscribe(() => voice.stop()));
+      const WelcomeHero = createWelcomeHero(welcome, { store, activity, events, voice });
 
       function Scene() {
         const ref = React.useRef(null);
-        React.useEffect(() => mountScene(ref.current, { store, activity, events, stage }), []);
+        React.useEffect(() => mountScene(ref.current, { store, activity, events, stage, voice }), []);
         return React.createElement('div', { ref, 'data-aha-owned': 'scene' });
       }
       function Wordmark() {
@@ -131,6 +144,13 @@ export function apply(ctx) {
         const off = ctx.slots.inject(name, () => ctx.slots.register({ name, id, priority: -100 }, Component));
         if (typeof off === 'function') disposers.push(off);
       }
+      const offRead = ctx.slots.inject('conversation.chat.assistant-actions', () => ctx.slots.register({
+        name: 'conversation.chat.assistant-actions',
+        id: 'aha.read',
+        order: 15,
+        inject: sessionId => ({ readReply: messageId => getSessionReply(ctx, sessionId, messageId) }),
+      }, ReadButton));
+      if (typeof offRead === 'function') disposers.push(offRead);
       return cleanup;
     } catch (error) {
       cleanup();

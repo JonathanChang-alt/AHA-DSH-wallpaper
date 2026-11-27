@@ -67,7 +67,7 @@ await build({
   absWorkingDir: root,
   entryPoints: ['src/index.mjs'],
   outfile: 'lib/index.js',
-  bundle: false,
+  bundle: true,
   format: 'esm',
   platform: 'node',
   target: 'node22',

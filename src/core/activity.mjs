@@ -23,7 +23,7 @@ function invoke(callback, value) {
  * turn, not just a conversation. Keep the ID until its final reason arrives.
  * The initial state is available from getState(); callbacks observe changes.
  */
-export function createActivityController({ onChange, onComplete } = {}) {
+export function createActivityController({ onChange, onComplete, onSuccess } = {}) {
   let current = { id: null, status: 'idle' };
   let preferences = { windEnabled: true, windPaused: false, completionStampEnabled: true };
   let visible = true;
@@ -73,9 +73,9 @@ export function createActivityController({ onChange, onComplete } = {}) {
       const record = next.id === null ? null : recordFor(next.id);
       if (next.status === 'running' && !record?.finished && !record?.blocked) eligibleRun = true;
 
-      const celebrate = next.status === 'complete'
+      const succeeded = next.status === 'complete'
         && current.id === next.id && eligibleRun && record !== null
-        && !record.finished && !record.blocked && preferences.completionStampEnabled;
+        && !record.finished && !record.blocked;
 
       if (next.status === 'complete' && record) {
         record.finished = true;
@@ -90,8 +90,9 @@ export function createActivityController({ onChange, onComplete } = {}) {
 
       current = next;
       publish();
-      if (celebrate && !disposed && taskRevision === revision && preferences.completionStampEnabled) {
-        invoke(onComplete, next.id);
+      if (succeeded && !disposed && taskRevision === revision) {
+        if (preferences.completionStampEnabled) invoke(onComplete, next.id);
+        invoke(onSuccess, next.id);
       }
     },
     setPreferences(patch) {

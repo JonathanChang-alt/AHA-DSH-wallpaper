@@ -1,0 +1,20 @@
+body[data-aha-dsh] .aha-voice-button {
+  appearance: none;
+  border: 1px solid #b99255;
+  border-radius: 6px;
+  padding: 4px 9px;
+  background: #fff4df;
+  color: #721e30;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+body[data-aha-dsh] .aha-voice-button:hover { background: #f8e4b9; }
+body[data-aha-dsh] .aha-voice-button:focus-visible { outline: 2px solid #ab7335; outline-offset: 2px; }
+body[data-aha-dsh] .aha-voice-button:disabled { opacity: .55; cursor: default; }
+body[data-aha-dsh] .aha-voice-opening { position: relative; pointer-events: auto; margin-top: 6px; }
+.aha-voice-controls, .aha-read-action { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.aha-voice-action-status { color: #6e3b37; font-size: 12px; }
+body[data-aha-dsh][data-aha-speaking] .aha-portrait:not([hidden]) { box-shadow: 0 3px 0 #e9bd64; }

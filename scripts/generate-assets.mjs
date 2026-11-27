@@ -11,11 +11,13 @@ if(!Array.isArray(portraits)||portraits.length!==4||new Set(portraits.map(x=>x.i
 const motionCatalog = validateMotionCatalog(JSON.parse(fs.readFileSync(path.join(directory,'motion-catalog.json'),'utf8')), {wallpaperIds:catalog.map(item=>item.id)});
 const asset = (filename) => {
   if(path.basename(filename)!==filename) throw new Error('Asset must be a bundled file');
-  const mime={'.mp4':'video/mp4','.webm':'video/webm','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg'}[path.extname(filename).toLowerCase()];
+  const mime={'.mp3':'audio/mpeg','.mp4':'video/mp4','.webm':'video/webm','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg'}[path.extname(filename).toLowerCase()];
   if(!mime)throw new Error('Unsupported bundled asset format');
   return `data:${mime};base64,${fs.readFileSync(path.join(directory,filename)).toString('base64')}`;
 };
 const motion=entry=>({src:asset(entry.file),...(entry.posterFile?{poster:asset(entry.posterFile)}:{})});
+const voiceCues = Object.fromEntries(['opening', 'closing'].map(cue =>
+  [cue, asset('voice-' + cue + '.mp3')]));
 const wallpapers=catalog.map(({file,thumbnail,originalFile,backdropFile,...item})=>({...item,kind:'image',src:asset(file),thumbnail:asset(thumbnail),...(originalFile?{originalSrc:asset(originalFile)}:{}),...(backdropFile?{backdropSrc:asset(backdropFile)}:{}),...(motionCatalog.wallpapers[item.id]?{motion:motion(motionCatalog.wallpapers[item.id])}:{})}));
 const result={
  ART_WALLPAPERS:wallpapers,
@@ -30,6 +32,7 @@ const result={
  WIND_VISIBLE_BOUNDS:{left:132/512,top:16/512,right:504/512,bottom:486/512},
  WELCOME_ART:Object.fromEntries(['wink','heart','shy'].map(id=>[id,asset(`welcome-${id}.webp`)])),
  WELCOME_MOTION:Object.fromEntries(Object.entries(motionCatalog.welcome).map(([id,entry])=>[id,motion(entry)])),
+ VOICE_CUES:voiceCues,
 };
 const output=path.join(root,'src/client/assets.generated.mjs');
 fs.mkdirSync(path.dirname(output),{recursive:true});

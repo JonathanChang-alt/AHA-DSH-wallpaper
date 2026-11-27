@@ -1,2 +1,5 @@
-/** This theme has no host-side services, routes, or model-facing behavior. */
-export function apply() {}
+import { startVoiceBridge } from './voice-bridge.mjs';
+
+export function apply(ctx) {
+  ctx.effect(() => startVoiceBridge(), 'aha-dsh: local voice');
+}

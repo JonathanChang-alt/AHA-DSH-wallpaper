@@ -1,6 +1,6 @@
 {
   "name": "dsh-aha-theme",
-  "version": "0.1.0-preview.19",
+  "version": "0.1.0-preview.21",
   "private": true,
   "license": "MIT",
   "description": "An Aha theater theme preview for DeepSeek Harness, with warm reading surfaces and playful stage details.",
@@ -24,6 +24,7 @@
     "scripts/start-trial.ps1",
     "scripts/stop-trial.ps1",
     "scripts/open-trial.ps1",
+    "scripts/install-voice-macos.command",
     "NOTICE"
   ],
   "dsh": {
@@ -42,7 +43,7 @@
   },
   "engines": {
     "node": ">=22.15.0",
-    "dsh": "0.2.1-rc.2"
+    "dsh": "0.2.1-rc.2 || 0.2.2-rc.3"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

@@ -4,6 +4,12 @@
   "redistributionStatus": "unconfirmed",
   "sources": [
     {
+      "id": "voice-normal-cues",
+      "sourceName": "Locally trained Normal Dialogue B ONNX preset",
+      "origin": "Original dialogue drafted for this theme. Synthesized with the author’s normal-dialogue model.",
+      "processing": "Encoded as 64 kb/s MP3. Playback triggers are defined in the theme."
+    },
+    {
       "id": "restored-static-theater",
       "sourceName": "User-provided original theater avatar attachment, 2026-11-17",
       "origin": "Restored by explicit user request; static PNG copied unchanged, no new generation.",
@@ -179,6 +185,18 @@
   ],
   "assets": [
     {
+      "file": "voice-opening.mp3",
+      "bytes": 36332,
+      "sha256": "24ca4d0c29104ba28e722caf06c51a0de73cd823284e561b2349323e2cfc4b9c",
+      "source": "voice-normal-cues"
+    },
+    {
+      "file": "voice-closing.mp3",
+      "bytes": 36332,
+      "sha256": "d498ff8122829732467aa08ef6aa8884ce97383a7daec1659db8e2f2032c82c1",
+      "source": "voice-normal-cues"
+    },
+    {
       "file": "avatar-theater.png",
       "bytes": 455036,
       "sha256": "585bc6b760e1c8bd1fd0a81cfe146fe550022c5c0903d110f94ce45ea0bea9fb",
@@ -222,8 +240,8 @@
     },
     {
       "file": "aha-portrait-pv.source.json",
-      "bytes": 635,
-      "sha256": "0da1f5accbb48b9ac1bdbc91e8a03cc78e6ac18a3e93ce3dc6bd5fa846525e0b",
+      "bytes": 624,
+      "sha256": "cbc4e04e1d31ebb0df95886875c275d02d576edbf292dc0188fe42070757e365",
       "source": "theater-portrait"
     },
     {
@@ -288,8 +306,8 @@
     },
     {
       "file": "scarlet-trick.source.json",
-      "bytes": 927,
-      "sha256": "bc6195b8b6700e8dae784e29c5cc94b73c8104ce946ca4b631edc65a8248fc8e",
+      "bytes": 909,
+      "sha256": "7dffc0400258091c70cf18399b9fd2ccedf566de20773ddc3443e64583a29ee7",
       "source": "scarlet-trick"
     },
     {
@@ -306,8 +324,8 @@
     },
     {
       "file": "wind-aha-v2.source.json",
-      "bytes": 2129,
-      "sha256": "48b155f208bcd12ea91cf267fbb40135ecb266deaae2a279466d2b01389c13ba",
+      "bytes": 2075,
+      "sha256": "00680f8b5bea74a1f454e87dcaadc18f499e14d8a63751c3b99bd1e7e62b3176",
       "source": "wind"
     },
     {
@@ -354,8 +372,8 @@
     },
     {
       "file": "stage-clear-backdrop.source.json",
-      "bytes": 1974,
-      "sha256": "355eb23988ff3a5a67ecb72576299b7609131786538c41409c57d16f99bbf12a",
+      "bytes": 1953,
+      "sha256": "002668d3a5a1fcbc65a33bf48528fc06ff6f56a1d93bf5b53faa1c03e2b16d05",
       "source": "stage-clear-backdrop"
     },
     {
@@ -372,8 +390,8 @@
     },
     {
       "file": "gilded-stage-motion-v1.source.json",
-      "bytes": 2866,
-      "sha256": "2aea1dfb9099fd44c08e1ba86dacd1eee6b4c4711e3c72602f9adce64a086077",
+      "bytes": 2830,
+      "sha256": "009041782f6ced808033cba091f06a96ee907243d34f8c360c5377af70ba802e",
       "source": "motion-wallpapers-gilded-stage"
     },
     {
@@ -426,8 +444,8 @@
     },
     {
       "file": "welcome-wink-motion-v1.source.json",
-      "bytes": 3043,
-      "sha256": "ec3eb52b4752233613fe57dd99c131c376d2a3f214ca44a1dbf9a0525d4b8c00",
+      "bytes": 3005,
+      "sha256": "457ec230f3348ff16c017d1a5159c0e84b6b42c7275e8fe417327c70331cb2e1",
       "source": "motion-welcome-wink"
     },
     {

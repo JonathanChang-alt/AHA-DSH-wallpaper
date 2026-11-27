@@ -136,6 +136,7 @@ body[data-aha-dsh] [data-step-process] { border-color: #dac9ae; }
 body[data-aha-dsh] :focus-visible { outline-color: #a11c32; }
 
 /* These version-scoped class suffixes style native 0.2.1 sidebar structure. */
+body[data-aha-dsh] .aha-host-frame > [class*='_sidebarCol'],
 body[data-aha-dsh] .aha-host-frame > :first-child {
   --dsw-alias-bg-base: #70152a;
   --dsw-alias-bg-layer-1: #79192c;
@@ -158,15 +159,16 @@ body[data-aha-dsh] .aha-host-frame > :first-child {
   --dsw-alias-button-primary-hover: #ffdf9d;
   --dsw-alias-button-elevated-fill: #ffe1ae12;
   --dsw-alias-button-floating-hover: #ffe1ae20;
-  background: repeating-linear-gradient(93deg, transparent 0 31px, #2b000211 34px 36px), linear-gradient(120deg, #8d1e31, #591020);
-  border-right: 3px double #d6ae64;
+  background: repeating-linear-gradient(93deg, transparent 0 31px, #2b000211 34px 36px), linear-gradient(120deg, #8d1e31, #591020) !important;
+  border-right: 3px double #d6ae64 !important;
   box-shadow: 4px 0 14px #6822221c;
 }
+body[data-aha-dsh] .aha-host-frame > [class*='_sidebarCol'] [class*='_root'],
 body[data-aha-dsh] .aha-host-frame > :first-child [class*='_root'] { background-color: transparent; }
 body[data-aha-dsh] [class*='_logoRow'] { min-height: 112px; align-items: center; border-bottom: 1px solid #e7bd702e; margin-bottom: 12px; }
 body[data-aha-dsh] [class*='_brandIdentity'] { gap: 0; }
-body[data-aha-dsh] ._2H3hWW_brand { height: 103px; overflow: visible; }
-body[data-aha-dsh] ._2H3hWW_brandIdentity, body[data-aha-dsh] ._2H3hWW_brandName { height: 103px; }
+body[data-aha-dsh] [class*='_brand']:not([class*='_brandIdentity']):not([class*='_brandMark']):not([class*='_brandName']) { height: 103px; overflow: visible; }
+body[data-aha-dsh] [class*='_brandIdentity'], body[data-aha-dsh] [class*='_brandName'] { height: 103px; }
 body[data-aha-dsh] [class*='_brandIdentity'] [class*='_brandMark'] { display: none; }
 body[data-aha-dsh] [class*='_brandName'] { overflow: visible; }
 body[data-aha-dsh] .aha-wordmark { display: block; width: 145px; height: 101px; object-fit: contain; filter: drop-shadow(0 2px 4px #37000b33); }
@@ -267,10 +269,10 @@ body[data-aha-dsh][data-aha-motion='on'] [data-aha-process-live='running'] [data
 body[data-aha-dsh] [data-turn-process] { border: 1px dashed #ceac74; border-radius: 6px; padding: 4px 9px; color: #8b3440; background: #fff6e8; }
 /* Inline reasoning remains a native disclosure, including its hover chevron. */
 body[data-aha-dsh] [data-chat-flow] [data-variant='think'] [data-disclosure-row] { color: #8d3041; }
-body[data-aha-dsh] [data-variant='think'][data-state='running'] ._3GBCTG_leading { position: relative; }
-body[data-aha-dsh] [data-variant='think'][data-state='running'] ._3GBCTG_leading:not(:hover) > * { visibility: hidden; }
-body[data-aha-dsh] [data-variant='think'][data-state='running'] ._3GBCTG_leading:not(:hover)::before { content: ''; position: absolute; inset: 0; background: var(--aha-mask-art) center / contain no-repeat; pointer-events: none; }
-body[data-aha-dsh][data-aha-motion='on'] [data-aha-turn-live='running'] [data-variant='think'][data-state='running'] ._3GBCTG_leading::before { animation: aha-mask-sway 2.8s ease-in-out infinite; }
+body[data-aha-dsh] [data-variant='think'][data-state='running'] [class*='_leading'] { position: relative; }
+body[data-aha-dsh] [data-variant='think'][data-state='running'] [class*='_leading']:not(:hover) > * { visibility: hidden; }
+body[data-aha-dsh] [data-variant='think'][data-state='running'] [class*='_leading']:not(:hover)::before { content: ''; position: absolute; inset: 0; background: var(--aha-mask-art) center / contain no-repeat; pointer-events: none; }
+body[data-aha-dsh][data-aha-motion='on'] [data-aha-turn-live='running'] [data-variant='think'][data-state='running'] [class*='_leading']::before { animation: aha-mask-sway 2.8s ease-in-out infinite; }
 body[data-aha-dsh] [data-chat-flow] [data-variant='others'] { border-color: #d5b880; background-color: #fffaf0; }
 body[data-aha-dsh] [data-chat-flow] [data-variant='others'] [data-disclosure-row] { color: #8d3041; }
 body[data-aha-dsh] .aha-stage-badge { display: inline-flex; align-items: center; flex: none; gap: 7px; min-height: 25px; margin-right: auto; padding: 0 9px 0 5px; border: 1px solid #d8bd8c; border-radius: 5px; color: #8c3040; background: #fff8e9; font-family: inherit; font-size: 11px; line-height: 1.4; white-space: nowrap; }

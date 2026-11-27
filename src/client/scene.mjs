@@ -12,7 +12,7 @@ function el(tag, className, text) {
 }
 
 /** Own only presentation nodes. Never retain, activate or mutate host sessions. */
-export function mountScene(root, { store, activity, events, stage, wallpapers = ART_WALLPAPERS, portraits = PORTRAITS, welcomeMotionAvailable = Object.keys(WELCOME_MOTION).length > 0 }) {
+export function mountScene(root, { store, activity, events, stage, voice, wallpapers = ART_WALLPAPERS, portraits = PORTRAITS, welcomeMotionAvailable = Object.keys(WELCOME_MOTION).length > 0 }) {
   let disposed = false;
   let background, wallpaperSurface, center, frame;
   let panel, backdrop, returnFocus;
@@ -300,7 +300,7 @@ export function mountScene(root, { store, activity, events, stage, wallpapers = 
     if (disposed || panel) return;
     returnFocus = document.activeElement;
     backdrop = el('div', 'aha-settings-backdrop');
-    panel = createSettingsPanel({ store, wallpapers, portraits, welcomeMotionAvailable, onClose: closeSettings,
+    panel = createSettingsPanel({ store, wallpapers, portraits, welcomeMotionAvailable, voice, onClose: closeSettings,
       onRetryWallpaper: () => { store.update({ wallpaperPaused: false }); wallpaperSurface.retryPlayback(); } });
     syncWallpaperControl();
     panel.setAttribute('role', 'dialog');
