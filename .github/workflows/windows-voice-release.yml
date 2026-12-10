@@ -39,7 +39,14 @@ jobs:
       - name: Fetch the pinned Rust sources
         shell: bash
         run: bash voice/fetch-runtime-source.sh voice-build
+      - name: Restore the native worker
+        id: native-cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae
+        with:
+          path: voice-build/sovits/target/x86_64-pc-windows-msvc/release/examples/aha_voice.exe
+          key: aha-worker-windows-2022-rust-1.100-v1-${{ hashFiles('voice/aha_voice.rs', 'voice/Cargo.lock', 'voice/windows-runtime.patch', 'voice/fetch-runtime-source.sh') }}
       - name: Build native x64 speech worker
+        if: steps.native-cache.outputs.cache-hit != 'true'
         env:
           KNF_STATIC_CRT: '1'
           RUSTFLAGS: '-C target-feature=+crt-static'
@@ -49,6 +56,12 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo +1.100.0 build --release --locked --target x86_64-pc-windows-msvc --example aha_voice --manifest-path voice-build/sovits/Cargo.toml
           exit $LASTEXITCODE
+      - name: Save the native build output for packaging retries
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae
+        with:
+          path: voice-build/sovits/target/x86_64-pc-windows-msvc/release/examples/aha_voice.exe
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
       - name: Assemble the offline voice pack
         run: |
           $ErrorActionPreference = 'Stop'
@@ -88,7 +101,7 @@ jobs:
           # Reuse exactly the published normal voice models. Exclude the Mac executable.
           $modelArchive = 'voice-build/model-source.tar.gz'
           Get-CheckedArchive 'https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/download/v0.1.0-preview.21/aha-voice-macos-arm64.tar.gz' $modelArchive $env:MODEL_SHA256
-          tar.exe -xzf $modelArchive -C $payload models
+          python voice/extract-models.py $modelArchive $payload
           if ($LASTEXITCODE -ne 0) { throw 'Model extraction failed' }
           Remove-Item $modelArchive
           if (((Get-ChildItem "$payload/models" -Name) -join ' ') -ne 'normal') { throw 'Expected only the normal model' }
