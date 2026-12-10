@@ -23,6 +23,7 @@ fetch_tar 'https://codeload.github.com/csukuangfj/kaldi-native-fbank/tar.gz/7be9
 
 (
   cd "$work/sovits"
+  git init --quiet
   git apply "$here/windows-runtime.patch"
   cp "$here/aha_voice.rs" examples/aha_voice.rs
   cp "$here/Cargo.lock" Cargo.lock

@@ -91,7 +91,7 @@ jobs:
           tar.exe -xzf $modelArchive -C $payload models
           if ($LASTEXITCODE -ne 0) { throw 'Model extraction failed' }
           Remove-Item $modelArchive
-          if ((Get-ChildItem "$payload/models" -Name) -join ' ' -ne 'normal') { throw 'Expected only the normal model' }
+          if (((Get-ChildItem "$payload/models" -Name) -join ' ') -ne 'normal') { throw 'Expected only the normal model' }
 
           tar.exe -a -cf "dist/$env:WINDOWS_PACK" -C $pack Install-Aha-Voice.cmd Windows-README.txt payload
           if ($LASTEXITCODE -ne 0) { throw 'Voice ZIP creation failed' }
