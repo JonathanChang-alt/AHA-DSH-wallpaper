@@ -12,7 +12,20 @@ const DESKTOP_ORIGIN = 'dsh-app://app';
 const MAX_BODY = 4096;
 const IDLE_MS = 5 * 60_000;
 
+function getVoiceDirectory() {
+  const base = process.platform === 'win32'
+    ? process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local')
+    : join(homedir(), 'Library', 'Application Support');
+  return join(base, 'Aha DSH Voice', 'current');
+}
+
 function createWorker(directory) {
+  const windows = process.platform === 'win32';
+  const executable = join(directory, windows ? 'aha_voice.exe' : 'aha_voice');
+  const systemRoot = process.env.SystemRoot;
+  const env = windows
+    ? { SystemRoot: systemRoot, PATH: systemRoot ? join(systemRoot, 'System32') : '' }
+    : { PATH: '/usr/bin:/bin' };
   let instance;
   let idle;
   let nextId = 0;
@@ -28,8 +41,8 @@ function createWorker(directory) {
   }
 
   function start() {
-    const child = spawn(join(directory, 'aha_voice'), ['serve', '--voice', 'normal'], {
-      cwd: directory, stdio: ['pipe', 'pipe', 'ignore'], env: { PATH: '/usr/bin:/bin' },
+    const child = spawn(executable, ['serve', '--voice', 'normal'], {
+      cwd: directory, stdio: ['pipe', 'pipe', 'ignore'], env, windowsHide: true,
     });
     const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
     const current = { child, lines, pending: undefined };
@@ -77,7 +90,7 @@ function createWorker(directory) {
       try {
         signal.throwIfAborted();
         if (!instance) {
-          await access(join(directory, 'aha_voice'), constants.X_OK);
+          await access(executable, windows ? constants.F_OK : constants.X_OK);
           signal.throwIfAborted();
           await exchange(start(), signal);
         }
@@ -104,7 +117,7 @@ async function getPayload(req) {
 }
 
 export function startVoiceBridge({
-  directory = join(homedir(), 'Library', 'Application Support', 'Aha DSH Voice', 'current'),
+  directory = getVoiceDirectory(),
   port = 9884,
 } = {}) {
   const worker = createWorker(directory);

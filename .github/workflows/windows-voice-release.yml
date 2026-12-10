@@ -1,0 +1,134 @@
+name: Windows voice release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: aha-windows-voice-release
+
+jobs:
+  build-test-release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 55
+    env:
+      ORT_VERSION: '1.28.0'
+      ORT_SHA256: 'abef733dacbe2f571547a7150b479b5cb9cc0df22f96c24983a42cadb1b4f8bc'
+      MODEL_SHA256: '0c54f9eb116060e7325e5f475585f721061e90542ffcfe0e42a5e4b68a5cfca6'
+      WINDOWS_PACK: aha-voice-windows-x64.zip
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build and test theme
+        run: |
+          npm ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm test
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          npm pack --pack-destination dist
+          exit $LASTEXITCODE
+      - name: Fetch the pinned Rust sources
+        shell: bash
+        run: bash voice/fetch-runtime-source.sh voice-build
+      - name: Build native x64 speech worker
+        env:
+          KNF_STATIC_CRT: '1'
+          RUSTFLAGS: '-C target-feature=+crt-static'
+          LIBCLANG_PATH: 'C:\Program Files\LLVM\bin'
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal --no-self-update
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo +1.100.0 build --release --locked --target x86_64-pc-windows-msvc --example aha_voice --manifest-path voice-build/sovits/Cargo.toml
+          exit $LASTEXITCODE
+      - name: Assemble the offline voice pack
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Get-CheckedArchive($Url, $Path, $Checksum) {
+            curl.exe --fail --silent --show-error --location --retry 4 -o $Path $Url
+            if ($LASTEXITCODE -ne 0) { throw "Download failed for $Url" }
+            if ((Get-FileHash -Algorithm SHA256 $Path).Hash -ne $Checksum) {
+              throw "Unexpected checksum for $Path"
+            }
+          }
+
+          $ortArchive = 'voice-build/onnxruntime.zip'
+          $ortName = "onnxruntime-win-x64-$env:ORT_VERSION"
+          Get-CheckedArchive "https://github.com/microsoft/onnxruntime/releases/download/v$env:ORT_VERSION/$ortName.zip" $ortArchive $env:ORT_SHA256
+          Expand-Archive $ortArchive voice-build/ort
+          $ort = "voice-build/ort/$ortName"
+          $pack = 'voice-build/pack'
+          $payload = "$pack/payload"
+          $licenses = "$payload/licenses"
+          New-Item -ItemType Directory -Path $licenses -Force | Out-Null
+          Copy-Item voice/Install-Aha-Voice.cmd, voice/Windows-README.txt $pack
+          Copy-Item voice-build/sovits/target/x86_64-pc-windows-msvc/release/examples/aha_voice.exe $payload
+          Copy-Item "$ort/lib/*.dll" $payload
+          Copy-Item "$ort/LICENSE", "$ort/ThirdPartyNotices.txt" $licenses
+          Copy-Item voice-build/sovits/LICENSE "$licenses/GPT-SoVITS-ONNX-RS.txt"
+          Copy-Item voice-build/pyannote-rs/LICENSE "$licenses/knf-rs.txt"
+          Copy-Item voice-build/pyannote-rs/crates/knf-rs/sys/knf/LICENSE "$licenses/kaldi-native-fbank.txt"
+
+          # Official ONNX Runtime links the MSVC runtime. Use the toolchain's app-local redistributables.
+          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -property installationPath
+          $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $crt) { throw 'MSVC x64 redistributables not found' }
+          Copy-Item "$($crt.FullName)/*.dll" $payload
+
+          # Reuse exactly the published normal voice models. Exclude the Mac executable.
+          $modelArchive = 'voice-build/model-source.tar.gz'
+          Get-CheckedArchive 'https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/download/v0.1.0-preview.21/aha-voice-macos-arm64.tar.gz' $modelArchive $env:MODEL_SHA256
+          tar.exe -xzf $modelArchive -C $payload models
+          if ($LASTEXITCODE -ne 0) { throw 'Model extraction failed' }
+          Remove-Item $modelArchive
+          if ((Get-ChildItem "$payload/models" -Name) -join ' ' -ne 'normal') { throw 'Expected only the normal model' }
+
+          tar.exe -a -cf "dist/$env:WINDOWS_PACK" -C $pack Install-Aha-Voice.cmd Windows-README.txt payload
+          if ($LASTEXITCODE -ne 0) { throw 'Voice ZIP creation failed' }
+          if ((Get-Item "dist/$env:WINDOWS_PACK").Length -ge 2GB) { throw 'Voice ZIP exceeds the GitHub release asset size limit' }
+      - name: Install the ZIP and synthesize two lines on Windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installCheck = 'voice-build/check'
+          New-Item -ItemType Directory -Path $installCheck -Force | Out-Null
+          tar.exe -xf "dist/$env:WINDOWS_PACK" -C $installCheck
+          if ($LASTEXITCODE -ne 0) { throw 'Voice ZIP extraction failed' }
+          $env:LOCALAPPDATA = "$env:RUNNER_TEMP\阿哈 试装"
+          & "$installCheck/Install-Aha-Voice.cmd" --quiet
+          if ($LASTEXITCODE -ne 0) { throw 'Voice installer failed' }
+          node voice/windows-bridge-check.mjs
+          exit $LASTEXITCODE
+      - name: Publish the Windows voice pack and updated theme
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          $theme = "dist/dsh-aha-theme-$version.tgz"
+          $assets = $theme, "dist/$env:WINDOWS_PACK"
+          Get-Item $assets | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant(), $_.Name
+          } | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+
+          $draft = gh release view $tag --json isDraft --jq '.isDraft' 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --target $env:GITHUB_SHA --prerelease --draft --title "阿哈主题 $version · Windows 离线语音" --notes-file voice/release-notes.md
+            if ($LASTEXITCODE -ne 0) { throw 'Unable to create release draft' }
+          } elseif ($draft -ne 'true') {
+            throw "Release $tag is already published"
+          }
+          gh release upload $tag @assets dist/SHA256SUMS.txt --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to upload release assets' }
+          gh release edit $tag --draft=false
+          exit $LASTEXITCODE

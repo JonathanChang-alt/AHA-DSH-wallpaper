@@ -1,6 +1,6 @@
 {
   "name": "dsh-aha-theme",
-  "version": "0.1.0-preview.21",
+  "version": "0.1.0-preview.22",
   "private": true,
   "license": "MIT",
   "description": "An Aha theater theme preview for DeepSeek Harness, with warm reading surfaces and playful stage details.",

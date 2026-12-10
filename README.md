@@ -2,7 +2,7 @@
 
 适用于 DeepSeek Harness（DSH）的非官方阿哈红金剧场主题。用深红帷幕、鎏金边框和角色动效装饰工作区，聊天、文件、工具和任务继续用 DSH 原有的操作方式。默认静音，壁纸、欢迎贴纸、头像和风车的动效可以分别控制。
 
-**当前版本 `v0.1.0-preview.21`** · [下载 .tgz 安装包](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/download/v0.1.0-preview.21/dsh-aha-theme-0.1.0-preview.21.tgz) · [版本说明与校验文件](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.21)
+**当前版本 `v0.1.0-preview.22`** · [下载 .tgz 安装包](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/download/v0.1.0-preview.22/dsh-aha-theme-0.1.0-preview.22.tgz) · [版本说明与校验文件](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.22)
 
 ![鎏金剧场新会话，显示红金舞台、动态欢迎贴纸、右上剧场肖像和右下风车小阿哈](docs/screenshots/theater-welcome.jpg)
 
@@ -14,15 +14,15 @@
 
 > **安装前请将 DSH 外观设为「浅色」。** 路径为「设置 → 通用设置 → 外观 → 浅色」。DSH 处于「深色」或「跟随系统」且系统为深色时，聊天气泡、输入区左下按钮和部分设置控件可能显示黑底，导致文字对比度不足。
 
-1. 在 [发布页](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.21) 的 **Assets** 中下载 `dsh-aha-theme-0.1.0-preview.21.tgz`，保留原文件。
+1. 在 [发布页](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.22) 的 **Assets** 中下载 `dsh-aha-theme-0.1.0-preview.22.tgz`，保留原文件。
 2. 打开 DSH，点击左侧 **「插件」**，再点右上 **「添加插件」** 旁的下拉箭头，选择 **「安装第三方插件」**。
-3. 在 **「包名或地址」** 输入框中粘贴 `.tgz` 的完整本机路径，例如 `C:\Downloads\dsh-aha-theme-0.1.0-preview.21.tgz`。直接使用路径，保持默认安装源，然后点 **「安装」**。
+3. 在 **「包名或地址」** 输入框中粘贴 `.tgz` 的完整本机路径，例如 `C:\Downloads\dsh-aha-theme-0.1.0-preview.22.tgz`。直接使用路径，保持默认安装源，然后点 **「安装」**。
 4. 安装完成后点 **「立即启用」**。如果已经关闭安装窗口，可在 **「插件 → 已安装插件」** 中找到 `dsh-aha-theme` 并打开它的开关。
 5. 返回会话页，看到红色侧栏和底部 **「阿哈主题」** 即可开始使用。点击该入口打开设置，也可以点击右上角头像。
 
 ![DSH 添加插件窗口，红金主题安装包的完整路径应填在包名或地址输入框中](docs/screenshots/install-dialog.jpg)
 
-如果使用远程 Web Host，第 3 步填写运行 Host 的机器上实际存在的文件路径。想核对下载是否完整，可在 PowerShell 使用 `Get-FileHash -Algorithm SHA256`，把结果与 [发布页的 `SHA256SUMS.txt`](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/download/v0.1.0-preview.21/SHA256SUMS.txt) 对照。
+如果使用远程 Web Host，第 3 步填写运行 Host 的机器上实际存在的文件路径。想核对下载是否完整，可在 PowerShell 使用 `Get-FileHash -Algorithm SHA256`，把结果与 [发布页的 `SHA256SUMS.txt`](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/download/v0.1.0-preview.22/SHA256SUMS.txt) 对照。
 
 ### 停用、升级与回滚
 
@@ -68,13 +68,16 @@
 
 ### 正常对白与离线朗读
 
-在 Apple Silicon Mac 的 DSH 桌面版，可以用阿哈「正常对白 B 版」朗读回复。开场与谢幕由同一声音预先合成，跟随主题包安装。
+在 **Windows x64** 和 **Apple Silicon Mac** 的 DSH 桌面版，可用阿哈「正常对白 B 版」朗读回复。开场与谢幕由同一声音预先合成，随主题包安装。
 
-1. 从 [发布页](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.21) 下载 `aha-voice-macos-arm64.tar.gz` 和 `install-voice-macos.command`，放在同一个目录。
-2. 在终端进入下载目录，运行 `bash install-voice-macos.command`。安装程序将模型放到当前用户的 `Library/Application Support/Aha DSH Voice`。
-3. 重新打开 DSH，在 **「阿哈主题 → 语音」** 点击「试听正常对白」。会话回复下方的「听阿哈念」可读整条回复或当前选中的正文。生成或播放时可点「停止朗读」。
+| 平台 | 语音包安装 |
+| --- | --- |
+| Windows 10/11 x64 | 从 [当前发布页](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.22) 下载并完整解压 `aha-voice-windows-x64.zip`。退出 DSH 后，双击解压目录里的 `Install-Aha-Voice.cmd`。 |
+| Apple Silicon Mac | 从 [Mac 语音发布页](https://github.com/JonathanChang-alt/AHA-DSH-wallpaper/releases/tag/v0.1.0-preview.21) 下载 `aha-voice-macos-arm64.tar.gz` 和 `install-voice-macos.command`，放在同一个目录。在终端进入该目录，运行 `bash install-voice-macos.command`。已安装的 Mac 语音包可直接使用。 |
 
-推理在本机运行，安装语音包后即可离线朗读已有回复。较长的回复会按停顿分段，首段播放时继续生成下一段。主题设置也可以开启任务成功后的谢幕提示音。
+重新打开 DSH，在 **「阿哈主题 → 语音」** 点击「试听正常对白」。回复下方的「听阿哈念」可读整条回复或当前选中的正文。生成或播放时可点「停止朗读」。
+
+推理在本机运行，安装语音包后即可离线朗读已有回复，无需安装 GPT-SoVITS。较长的回复会按停顿分段，首段播放时继续生成下一段。主题设置也可以开启任务成功后的谢幕提示音。
 
 ## 常见问题
 

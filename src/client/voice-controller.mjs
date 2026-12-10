@@ -88,7 +88,7 @@ export function createVoiceController() {
     } catch {
       throw new Error('无法连接阿哈语音，请在桌面版安装语音包后重试。');
     }
-    if (response.status === 424) throw new Error('请先安装阿哈 Mac 离线语音包。');
+    if (response.status === 424) throw new Error('请先安装适用于本机的阿哈离线语音包。');
     if (response.status === 409) throw new Error('阿哈正在生成语音，请稍后重试。');
     if (!response.ok) throw new Error('本机合成失败，请重试。');
     return response.blob();

@@ -1,0 +1,97 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -14,11 +14,11 @@
+ 
+ [dependencies]
+ ort-sys = { version = "=2.0.0-rc.13" } # https://github.com/pykeio/ort/issues/399
+-ort = { version = "=2.0.0-rc.13", features = [
++ort = { version = "=2.0.0-rc.13", default-features = false, features = [
+     "ndarray",
+-    "download-binaries",
+-    "copy-dylibs",
++    "load-dynamic",
+     "half",
++    "api-27",
+ ] }
+ arpabet = "2.0.0"
+ jieba-rs = "0.7.2"
+@@ -52,7 +52,7 @@
+ rubato = "0.16" # For audio resampling
+ unicode-segmentation = "1.10.1"
+ unicode-normalization = "0.1"
+-knf-rs-sys = { git = "https://github.com/bailu-dev/pyannote-rs.git", rev = "f9019f2572afef70f774af17284dfe2980f4f884" }
++knf-rs-sys = { path = "../pyannote-rs/crates/knf-rs/sys" }
+ 
+ [features]
+ # Opt in when the host configures one global ORT pool before loading models.
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -327,15 +327,25 @@
+ 
+     /// Load the standard ONNX files from the supplied model directory.
+     pub fn from_bundle(root: &Path) -> Result<Self, GSVError> {
+-        Self::load_bundle(root, false)
++        Self::load_bundle(root, false, false)
+     }
+ 
+     /// Open synthesis sessions. Reference sessions are scoped to preprocessing a cache miss.
+     pub fn from_bundle_lazy_reference(root: &Path) -> Result<Self, GSVError> {
+-        Self::load_bundle(root, true)
+-    }
+-
+-    fn load_bundle(root: &Path, lazy_reference: bool) -> Result<Self, GSVError> {
++        Self::load_bundle(root, true, false)
++    }
++
++    /// Load a packaged Pro voice whose reference features were prepared at build time.
++    /// The reference graphs are optional because callers restore the fixed cache.
++    pub fn from_cached_pro_bundle(root: &Path) -> Result<Self, GSVError> {
++        Self::load_bundle(root, true, true)
++    }
++
++    fn load_bundle(
++        root: &Path,
++        lazy_reference: bool,
++        cached_pro: bool,
++    ) -> Result<Self, GSVError> {
+         let sv = root.join("sv.onnx");
+         Self::with_reference_loading(
+             root.join("vits.onnx"),
+@@ -346,7 +356,7 @@
+             Some(root.join("bert.onnx")),
+             Some(root.join("g2pW.onnx")),
+             Some(root.join("g2p_en")),
+-            sv.is_file().then_some(sv),
++            (cached_pro || sv.is_file()).then_some(sv),
+             lazy_reference,
+         )
+     }
+@@ -1046,17 +1056,18 @@
+     let spec = wav_reader.spec();
+     debug!("Reference audio spec: {:?}", spec);
+ 
+-    // Validate input audio format
+-    if spec.channels != 1 || spec.sample_format != hound::SampleFormat::Int {
+-        return Err(GSVError::from("Reference audio must be mono 16-bit PCM"));
+-    }
+-
++    if spec.channels != 1
++        || spec.sample_format != hound::SampleFormat::Int
++        || !matches!(spec.bits_per_sample, 16 | 24 | 32)
++    {
++        return Err(GSVError::from("Reference audio must be mono 16-, 24- or 32-bit PCM"));
++    }
++
++    let max_pcm = ((1_i64 << (spec.bits_per_sample - 1)) - 1) as f32;
+     let mut audio_samples: Vec<f32> = wav_reader
+-        .into_samples::<i16>()
+-        .collect::<Result<Vec<i16>, _>>()?
+-        .into_iter()
+-        .map(|s| s as f32 / i16::MAX as f32)
+-        .collect();
++        .into_samples::<i32>()
++        .map(|s| s.map(|sample| sample as f32 / max_pcm))
++        .collect::<Result<_, _>>()?;
+ 
+     if let Some(&max_abs) = audio_samples.iter().max_by(|a, b| {
+         a.abs()
