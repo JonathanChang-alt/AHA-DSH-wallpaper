@@ -6,10 +6,14 @@ work="$1"
 mkdir -p "$work"
 
 fetch_tar() {
-  local url="$1" hash="$2" target="$3" archive
+  local url="$1" hash="$2" target="$3" archive actual
   archive="$(mktemp "$work/source.XXXXXXXX")"
   curl --fail --silent --show-error --location --retry 3 "$url" -o "$archive"
-  printf '%s  %s\n' "$hash" "$archive" | sha256sum --check
+  actual="$(sha256sum "$archive")"
+  if [[ "${actual%% *}" != "$hash" ]]; then
+    printf 'Unexpected checksum for %s\n' "$url" >&2
+    return 1
+  fi
   mkdir -p "$target"
   tar -xzf "$archive" --strip-components=1 -C "$target"
 }
@@ -24,7 +28,7 @@ fetch_tar 'https://codeload.github.com/csukuangfj/kaldi-native-fbank/tar.gz/7be9
 (
   cd "$work/sovits"
   git init --quiet
-  git apply "$here/windows-runtime.patch"
+  git -c core.autocrlf=false apply "$here/windows-runtime.patch"
   cp "$here/aha_voice.rs" examples/aha_voice.rs
   cp "$here/Cargo.lock" Cargo.lock
 )
